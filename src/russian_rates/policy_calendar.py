@@ -174,13 +174,31 @@ def fetch_policy_calendar(
     end_year: int | None = None,
     as_of: date | str | None = None,
     session: requests.Session | None = None,
+    html_file: str | Path | None = None,
+    timeout_seconds: float = 30,
+    no_env_proxy: bool = False,
 ) -> pd.DataFrame:
-    """Download the single public CBR calendar page and parse its meetings."""
-    client = session or new_session()
-    response = client.get(CALENDAR_URL, timeout=30)
-    response.raise_for_status()
+    """Load CBR calendar via HTTP or from a locally saved HTML snapshot.
+
+    Using an HTML snapshot avoids unreliable proxies and makes the calendar
+    reproducible. The downloaded/saved page is still validated by the parser.
+    """
+    if html_file is not None:
+        html = Path(html_file).read_text(encoding="utf-8-sig")
+    else:
+        if timeout_seconds <= 0:
+            raise ValueError("timeout_seconds must be positive")
+        client = session if session is not None else new_session()
+        if no_env_proxy:
+            # Requests normally uses HTTP(S)_PROXY environment variables.
+            # Only bypass them when the caller explicitly requests it.
+            client.trust_env = False
+        response = client.get(CALENDAR_URL, timeout=timeout_seconds)
+        response.raise_for_status()
+        html = response.text
+
     result = parse_policy_calendar(
-        response.text, start_year=start_year, end_year=end_year, as_of=as_of
+        html, start_year=start_year, end_year=end_year, as_of=as_of
     )
     if start_year not in set(result["year"]):
         raise CbrCalendarFormatError(
@@ -216,13 +234,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output", default="data/processed/cbr_policy_meetings.parquet"
     )
+    parser.add_argument(
+        "--html-file", type=Path,
+        help="Read a complete saved HTML page instead of requesting www.cbr.ru",
+    )
+    parser.add_argument(
+        "--timeout", type=float, default=30,
+        help="HTTP timeout in seconds (default: 30)",
+    )
+    parser.add_argument(
+        "--no-env-proxy", action="store_true",
+        help="Ignore system/environment proxy settings (only if direct access works)",
+    )
     args = parser.parse_args(argv)
 
-    frame = fetch_policy_calendar(
-        start_year=args.start_year,
-        end_year=args.end_year,
-        as_of=args.as_of,
-    )
+    try:
+        frame = fetch_policy_calendar(
+            start_year=args.start_year,
+            end_year=args.end_year,
+            as_of=args.as_of,
+            html_file=args.html_file,
+            timeout_seconds=args.timeout,
+            no_env_proxy=args.no_env_proxy,
+        )
+    except requests.RequestException as error:
+        parser.exit(
+            2,
+            "Could not download CBR policy calendar: "
+            f"{error}\n"
+            "Try --timeout 90, --no-env-proxy (if direct access is possible), "
+            "or save the page in a browser and use --html-file PATH.\n",
+        )
     dest = save_policy_calendar(frame, args.output)
     counts = frame.groupby(["year", "meeting_type"]).size().unstack(fill_value=0)
     print(f"Saved {len(frame)} meetings to {dest}")

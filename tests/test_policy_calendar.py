@@ -177,3 +177,44 @@ def test_save_and_reload_parquet(tmp_path):
     loaded = pd.read_parquet(path)
     pd.testing.assert_frame_equal(frame, loaded)
     assert not (tmp_path / ".calendar.parquet.tmp").exists()
+
+
+def test_fetch_saved_html_skips_http(tmp_path):
+    html_path = tmp_path / "calendar.html"
+    html_path.write_text(_event("12 февраля 2027 года", REGULAR), encoding="utf-8")
+    session = _Session()
+    result = fetch_policy_calendar(
+        start_year=2027, as_of="2026-11-30",
+        session=session, html_file=html_path,
+    )
+    assert result["date"].iloc[0] == pd.Timestamp("2027-02-12")
+    assert session.urls == []
+
+
+def test_no_env_proxy_is_opt_in():
+    session = _Session()
+    session.trust_env = True
+    fetch_policy_calendar(
+        start_year=2027, session=session, no_env_proxy=True,
+    )
+    assert session.trust_env is False
+
+
+def test_cli_can_read_saved_html(tmp_path, capsys):
+    from russian_rates.policy_calendar import main
+    path = tmp_path / "calendar.html"
+    output = tmp_path / "calendar.parquet"
+    path.write_text(_event("12 февраля 2027 года", REGULAR), encoding="utf-8")
+    pytest.importorskip("pyarrow")
+    code = main([
+        "--start-year", "2027", "--as-of", "2026-11-30",
+        "--html-file", str(path), "--output", str(output),
+    ])
+    assert code == 0
+    assert output.exists()
+    assert pd.read_parquet(output)["date"].iloc[0] == pd.Timestamp("2027-02-12")
+
+
+def test_rejects_bad_timeout_without_html_file():
+    with pytest.raises(ValueError, match="timeout_seconds"):
+        fetch_policy_calendar(start_year=2027, timeout_seconds=0, session=_Session())
