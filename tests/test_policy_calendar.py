@@ -56,6 +56,51 @@ def test_parse_newer_and_older_calendar_with_future_dates_and_extraordinary():
     assert len(result) == 16
 
 
+
+def test_extraordinary_meetings_with_date_split_across_html_nodes():
+    # Reproduces incorrect assignment to 21 Feb, 11 May, 31 July when an
+    # extraordinary meeting's date spans multiple tags on the CBR page.
+    def split_date(day, month, year):
+        return (
+            f"<article><h3><span>{day}</span><span>{month}</span>"
+            f"<span>{year} года</span></h3><p>{EXTRAORDINARY}</p></article>"
+        )
+
+    html = (
+        "<html><body>"
+        + _event("31 июля 2023 года", "Доклад о денежно-кредитной политике")
+        + split_date(15, "августа", 2023)
+        + _event("21 февраля 2022 года", "Доклад о денежно-кредитной политике")
+        + split_date(28, "февраля", 2022)
+        + split_date(8, "апреля", 2022)
+        + _event("11 мая 2022 года", "Доклад о денежно-кредитной политике")
+        + split_date(26, "мая", 2022)
+        + "</body></html>"
+    )
+
+    result = parse_policy_calendar(html, start_year=2022, as_of="2026-11-30")
+    assert result["date"].dt.strftime("%Y-%m-%d").tolist() == [
+        "2022-02-28",
+        "2022-04-08",
+        "2022-05-26",
+        "2023-08-15",
+    ]
+    assert result["meeting_type"].eq("extraordinary").all()
+    assert pd.Timestamp("2022-02-21") not in set(result["date"])
+    assert pd.Timestamp("2022-05-11") not in set(result["date"])
+    assert pd.Timestamp("2023-07-31") not in set(result["date"])
+
+
+def test_date_fragments_split_even_between_day_and_month():
+    html = (
+        "<article><h3><span>12</span><span>февраля</span>"
+        "<span>2027</span><span>года</span></h3>"
+        f"<p>{REGULAR}</p></article>"
+    )
+    parsed = parse_policy_calendar(html, start_year=2027, as_of="2026-11-30")
+    assert parsed["date"].iloc[0] == pd.Timestamp("2027-02-12")
+
+
 def test_parse_rejects_missing_events():
     with pytest.raises(CbrCalendarFormatError, match="No policy-rate meetings"):
         parse_policy_calendar(

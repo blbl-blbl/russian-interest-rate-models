@@ -31,12 +31,16 @@ _MONTHS = {
     "мая": 5, "июня": 6, "июля": 7, "августа": 8,
     "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
 }
-_DATE_LINE = re.compile(
-    r"^(?P<day>\d{1,2})\s+"
+# CBR sometimes splits day, month and year into separate HTML elements.
+# Read a normalized continuous text stream instead of requiring a whole date
+# on one HTML-derived text line. Do not match dates inside longer words/numbers.
+_DATE_TOKEN = re.compile(
+    r"(?<![\w\d])(?P<day>\d{1,2})\s+"
     r"(?P<month>" + "|".join(_MONTHS) + r")"
     r"(?:\s+(?P<year>20\d{2})\s+года)?(?=$|\s|[|:])",
     flags=re.IGNORECASE,
 )
+
 _MEETING = re.compile(
     r"(?:внеочередное\s+)?заседание\s+совета\s+директоров"
     r"[\s\S]{0,170}?(?:ключев(?:ой|ую|ой ставке)|денежно.кредитн)",
@@ -74,34 +78,61 @@ def parse_policy_calendar(
     for tag in soup(["script", "style", "noscript", "nav", "footer", "header"]):
         tag.decompose()
 
-    # Separation into text lines preserves table rows and section headings.
-    raw_lines = soup.get_text(separator="\n", strip=True).splitlines()
-    lines = [
-        re.sub(r"\s+", " ", line.replace("\xa0", " ").replace("\u202f", " ")).strip()
-        for line in raw_lines
-    ]
-    lines = [line for line in lines if line]
+    # Important: get_text(separator="\n") can split a date across <span> or
+    # <a> nodes (e.g. "28" + "февраля" + "2022 года"), so a per-line date
+    # regex silently assigns the NEXT meeting to the PREVIOUS publication date.
+    # Scan all dates in one text stream, then inspect only the text up to the
+    # next date to decide whether that particular event is a rate meeting.
+    text = re.sub(
+        r"\s+", " ",
+        soup.get_text(separator=" ", strip=True)
+        .replace("\xa0", " ").replace("\u202f", " "),
+    )
+    dates = list(_DATE_TOKEN.finditer(text))
 
     records: list[dict] = []
     current_year: int | None = None
     previous_month: int | None = None
-    event_date: date | None = None
-    event_text: list[str] = []
 
-    def finish_event() -> None:
-        if event_date is None:
-            return
-        description = " ".join(event_text)
+    for index, match in enumerate(dates):
+        day = int(match.group("day"))
+        month = _MONTHS[match.group("month").lower()]
+        explicit_year = match.group("year")
+
+        if explicit_year is not None:
+            year = int(explicit_year)
+        elif current_year is not None:
+            year = current_year - int(
+                previous_month is not None and month < previous_month
+            )
+        else:
+            # Older annual sections may omit explicit years. Require a
+            # preceding explicit year before inferring those sections.
+            continue
+
+        try:
+            event_date = date(year, month, day)
+        except ValueError as error:
+            raise CbrCalendarFormatError(
+                f"Invalid date in CBR calendar near: {match.group(0)!r}"
+            ) from error
+
+        current_year = year
+        previous_month = month
+
+        end = dates[index + 1].start() if index + 1 < len(dates) else len(text)
+        description = text[match.end():end]
         if not _MEETING.search(description):
-            return
+            continue
+
+        if not (event_date.year >= start_year and
+                (end_year is None or event_date.year <= end_year)):
+            continue
+
         meeting_type = (
             "extraordinary" if re.search(r"\bвнеочередн", description, re.I)
             else "regular"
         )
-        if event_date.year < start_year:
-            return
-        if end_year is not None and event_date.year > end_year:
-            return
         records.append({
             "date": pd.Timestamp(event_date),
             "year": event_date.year,
@@ -109,42 +140,6 @@ def parse_policy_calendar(
             "status": "past" if event_date < cutoff else "scheduled",
             "source_url": CALENDAR_URL,
         })
-
-    for line in lines:
-        found = _DATE_LINE.match(line)
-        if found:
-            day = int(found.group("day"))
-            month = _MONTHS[found.group("month").lower()]
-            explicit_year = found.group("year")
-
-            # Dates with explicit years anchor the descending annual sequence.
-            if explicit_year is not None:
-                year = int(explicit_year)
-            elif current_year is not None:
-                year = current_year - int(
-                    previous_month is not None and month < previous_month
-                )
-            else:
-                # The navigation contains years, but not dated meetings.
-                # Refuse to guess until an explicit dated year is seen.
-                continue
-
-            try:
-                next_date = date(year, month, day)
-            except ValueError as error:
-                raise CbrCalendarFormatError(
-                    f"Invalid date in CBR calendar: {line!r}"
-                ) from error
-
-            finish_event()
-            event_date = next_date
-            event_text = [line[found.end():]]
-            current_year = year
-            previous_month = month
-        elif event_date is not None:
-            event_text.append(line)
-
-    finish_event()
 
     if not records:
         raise CbrCalendarFormatError(
