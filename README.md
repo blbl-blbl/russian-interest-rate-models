@@ -343,6 +343,84 @@ python -m russian_rates.policy_decisions --meetings data/processed/cbr_policy_me
 \`review_multiple\` и \`missing_history\` нельзя автоматически
 интерпретировать как сохранение ставки.
 
+## Вероятностная модель решений ЦБ — PolicyRateModel
+
+После [Notebook 06](notebooks/06_policy_rate_probabilistic_forecast.ipynb)
+реализован самостоятельный модуль
+**src/russian_rates/models/policy_rate.py**.
+
+Историческая спецификация по умолчанию:
+- **Markov Full History** для направления решения, α = 0,5;
+- **Relative** для размера изменения: историческая доля изменения ×
+  текущая ключевая ставка;
+- **T = 1** — без температурного изменения вероятностей.
+
+У модели три основных действия: оценить матрицу переходов,
+получить дискретное распределение следующего изменения ΔКС (в п.п.)
+и сгенерировать ежедневные траектории КС по **явно указанным датам
+вступления будущих решений в силу**.
+
+~~~python
+from pathlib import Path
+import pandas as pd
+
+from russian_rates.models.policy_rate import (
+    prepare_policy_history, fit_policy_rate, simulate_policy_paths,
+    discrete_crps, forecast_weights,
+)
+
+data = Path("data/processed")
+decisions = pd.read_parquet(data / "cbr_policy_decisions.parquet")
+unmatched = pd.read_parquet(
+    data / "cbr_policy_unmatched_changes.parquet"
+)
+if not unmatched.empty:
+    raise ValueError("Check unmatched key-rate changes before fitting")
+
+key = pd.read_parquet(data / "key_rate.parquet")
+history = prepare_policy_history(
+    decisions,
+    as_of=pd.to_datetime(key["date"]).max(),
+    # Эти даты ранее вручную сверены с первоисточниками ЦБ
+    reviewed_lag_dates=[
+        "2016-06-10", "2017-04-28", "2021-06-11",
+        "2022-04-29", "2022-06-10",
+    ],
+)
+
+model = fit_policy_rate(history)
+print(model.transition_matrix())
+
+latest_rate = float(key.sort_values("date")["key_rate_pct"].iloc[-1])
+support, probability = model.distribution(latest_rate)
+print("E[ΔКС], п.п.:", (support * probability).sum())
+
+# Только иллюстрация API: 2027-02-15 — условная дата
+# вступления будущего решения в силу, не подтверждённая ЦБ.
+dates, paths = simulate_policy_paths(
+    model,
+    start_date="2027-01-01",
+    end_date="2027-06-30",
+    effective_dates=["2027-02-15"],
+    initial_rate_pct=latest_rate,
+    n_paths=10_000,
+    seed=2026,
+)
+print(paths.shape)  # [календарные дни, сценарии]
+~~~
+
+Для фактического прогноза необходимо дать полную последовательность будущих
+дат вступления решений в силу из проверенного календаря либо из
+сценарных предположений. **Сам модуль не устанавливает даты по правилу
+«следующий рабочий день»**, не генерирует внеочередные решения автоматически
+и не ограничивает ставку искусственно сверху или снизу. Для проверки
+сценарного соответствия опубликованному прогнозу ЦБ есть
+функция **forecast_weights**; диапазон прогноза не является
+вероятностным доверительным интервалом.
+
+Оценки исторические (**мера P**), не риск-нейтральная калибровка для
+определения рыночной стоимости облигации.
+
 ## Тестирование
 
 ```bash
