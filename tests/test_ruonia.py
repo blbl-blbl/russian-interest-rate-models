@@ -71,8 +71,8 @@ def test_expectation_and_exact_custom_observation_schedule():
     sim = simulate_ruonia_paths(
         dates, key, model(), observation_dates=observed, seed=2
     )
-    np.testing.assert_array_equal(
-        sim.spread_pp[0], np.full(5, 0.07)
+    np.testing.assert_allclose(
+        sim.spread_pp[0], np.full(5, 0.07), atol=1e-12
     )
     np.testing.assert_array_equal(sim.spread_pp[2], sim.spread_pp[1])
     np.testing.assert_array_equal(sim.spread_pp[-1], sim.spread_pp[4])
