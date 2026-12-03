@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOKS = [
     ROOT / "notebooks" / "05_ruonia_average_rate.ipynb",
     ROOT / "notebooks" / "06_policy_rate_probabilistic_forecast.ipynb",
+    ROOT / "notebooks" / "07_policy_rate_monte_carlo.ipynb",
 ]
 
 

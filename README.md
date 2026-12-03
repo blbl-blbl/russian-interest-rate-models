@@ -421,6 +421,108 @@ print(paths.shape)  # [календарные дни, сценарии]
 Оценки исторические (**мера P**), не риск-нейтральная калибровка для
 определения рыночной стоимости облигации.
 
+## Совместная модель RUONIA и купоны флоатеров (Notebook 07)
+
+Итоги исследования объединены в
+[Notebook 07](notebooks/07_policy_rate_monte_carlo.ipynb).
+Эксперименты сравнивают Markov Absolute/Relative, мягкий ручной прогноз ЦБ,
+Gaussian/Historical/Conditional Bootstrap для спреда RUONIA−КС, а также
+4 учебных купона по 90 дней и разложение их дисперсии.
+
+### \`models/ruonia.py\`
+
+- \`fit_ruonia_spread(aligned_history)\` — оценка Vasicek на выровненных
+  \`date\`, \`spread_pp\`, \`key_rate_pct\`, сохранение исторических инноваций
+  отдельно для дней изменения КС;
+- \`simulate_ruonia_paths(dates, key_rate_paths, spread_model)\` — дневные
+  траектории RUONIA=КС+спред: Gaussian по умолчанию, дополнительный
+  \`historical_bootstrap\` или \`conditional_bootstrap\`;
+- \`expected_spread_paths\` — аналитическое ожидаемое значение Vasicek
+  на календарных днях (со сроками доступности наблюдений).
+  
+Ни один сценарий не использует будущее фактическое наблюдение RUONIA.
+По умолчанию модельные даты наблюдений — понедельник–пятница **без**
+официальных российских праздников. Можно передать явные
+\`observation_dates\`. Для Conditional Bootstrap нужно достаточно
+исторических инноваций в дни изменения КС (по умолчанию от пяти).
+
+~~~python
+import pandas as pd
+from russian_rates.analysis import align_ruonia_with_key_rate
+from russian_rates.models.ruonia import (
+    fit_ruonia_spread, simulate_ruonia_paths,
+)
+
+aligned = align_ruonia_with_key_rate(
+    pd.read_parquet("data/processed/ruonia.parquet"),
+    pd.read_parquet("data/processed/key_rate.parquet"),
+)
+spread_model = fit_ruonia_spread(aligned, start="2023-01-01")
+
+# dates, key_paths уже получены из simulate_policy_paths:
+simulation = simulate_ruonia_paths(
+    dates, key_paths, spread_model, method="gaussian", seed=42
+)
+ruonia_daily = simulation.ruonia_pct  # [дни, сценарии], % годовых
+~~~
+
+### \`bonds/floater.py\`
+
+Отдельный движок для **денежных потоков**, а не для рыночной доходности или
+цены. Конвенции должны быть подтверждены документацией каждого выпуска.
+
+- \`FloaterTerms\`: номинал, надбавка к индексу, ACT/360, ACT/365 либо
+  ACT/366, простое дневное или иллюстративное сложное начисление, лаг
+  наблюдения в календарных/рабочих днях, явные праздники, cap/floor;
+- \`CouponPeriod\`: дата начала (исключая), дата окончания (включая),
+  дата выплаты, известный купон (в рублях либо известная годовая ставка),
+  сумма амортизации/погашения на дату выплаты;
+- \`calculate_floater_cashflows\`: купоны по сценариям и только
+  **явно заданные** возвраты номинала;
+- \`reinvest_coupon_cashflows\`: отдельный расчёт накопленных полученных
+  купонов, необязательно включающий амортизацию.
+
+~~~python
+from russian_rates.bonds.floater import (
+    FloaterTerms, equal_day_periods,
+    calculate_floater_cashflows, reinvest_coupon_cashflows,
+)
+
+terms = FloaterTerms(nominal_rub=1000, margin_pp=2, day_count_basis=365)
+periods = equal_day_periods(
+    dates[0], days_per_period=90, count=4
+)
+cashflows = calculate_floater_cashflows(
+    terms, periods, simulation.dates, simulation.ruonia_pct
+)
+print(cashflows.coupons_rub.shape)  # [4, число сценариев]
+print(cashflows.total_coupons_rub.mean())
+
+# Реинвестирование по КС — исследовательское допущение,
+# не гарантированная рыночная ставка на размещение денег.
+value_of_coupons = reinvest_coupon_cashflows(
+    cashflows, dates, key_paths,
+    through_date=periods[-1].payment_date,
+)
+print(value_of_coupons.mean())
+~~~
+
+**Ограничения:** RUONIA на выходных здесь переносится с последнего
+модельного рабочего наблюдения. Дневная простая / сложная формула
+является **явной конвенцией нашего калькулятора**, но не универсальной
+формулой всех российских RUONIA-флоатеров. Для реального ISIN необходимо
+сверить документы выпуска: лаги и источник фиксинга, averaging/compounding,
+округление, праздничный календарь, периодные ставки, верхний/нижний купон,
+амортизацию и уже известные купоны. При недостатке исторических фиксингов
+вместо угадывания возникает ошибка. Известные купоны можно задать отдельно
+и не моделировать их заново.
+
+По умолчанию Gaussian Vasicek остаётся базовой моделью спреда: в
+исследованных 90-дневных периодах разные методы инноваций почти не
+изменяли общую неопределённость выплат. Отдельная модель Conditional
+Bootstrap нужна для чувствительности и не является доказанно лучшим
+прогнозом. Всё в исторической мере \`P\`, не для дисконтирования в \`Q\`.
+
 ## Тестирование
 
 ```bash

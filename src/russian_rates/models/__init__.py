@@ -1,4 +1,4 @@
-"""Vasicek estimation and historical policy-rate decision modeling."""
+"""Vasicek estimation and policy-rate and RUONIA spread modeling."""
 
 from .vasicek import (
     calibrate_profile,
@@ -23,6 +23,14 @@ from .policy_rate import (
     weighted_quantiles,
 )
 
+from .ruonia import (
+    RUONIASimulation,
+    VasicekSpreadModel,
+    expected_spread_paths,
+    fit_ruonia_spread,
+    simulate_ruonia_paths,
+)
+
 __all__ = [
     "calibrate_profile",
     "conditional_moments",
@@ -41,4 +49,9 @@ __all__ = [
     "simulate_policy_paths",
     "temperature_scale",
     "weighted_quantiles",
+    "RUONIASimulation",
+    "VasicekSpreadModel",
+    "expected_spread_paths",
+    "fit_ruonia_spread",
+    "simulate_ruonia_paths",
 ]
