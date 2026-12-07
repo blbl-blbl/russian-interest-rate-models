@@ -215,3 +215,26 @@ def test_soft_forecast_weights_are_normalized_without_hard_clipping():
     assert w[1] > w[0] and w[1] > w[2]
     with pytest.raises(ValueError):
         forecast_weights([1, 2], 15, 10)
+
+
+def test_phase_size_pools_and_first_simulated_move():
+    # Five starts at +10% and five continuations at +2%. A single cut
+    # must fall back to the full same-sign pool after either state.
+    changes = [0, 0.1, 0.02] * 5 + [-0.05]
+    history = pd.DataFrame({
+        "date": pd.date_range("2020-01-01", periods=len(changes)),
+        "meeting_type": "regular", "rate_before_pct": 10.0,
+        "delta_pp": np.array(changes) * 10,
+    })
+    model = fit_policy_rate(history, size_model="Relative by phase")
+    for previous, expected_up in [("Сохранение", 1.0), ("Повышение", 0.2)]:
+        support, weights = model.distribution(10.0, previous)
+        assert np.allclose(support[support > 0], expected_up)
+        assert np.allclose(support[support < 0], -0.5)
+        assert np.isclose(weights.sum(), 1)
+        _, paths = simulate_policy_paths(
+            model, start_date="2020-02-01", end_date="2020-02-02",
+            effective_dates=["2020-02-02"], initial_rate_pct=10.0,
+            initial_decision=previous, n_paths=1000, seed=10,
+        )
+        assert np.allclose(np.unique(paths[-1] - 10), [-0.5, 0, expected_up])

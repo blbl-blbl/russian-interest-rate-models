@@ -23,7 +23,7 @@ import pandas as pd
 
 DECISIONS = ("Повышение", "Сохранение", "Снижение")
 DIRECTION_MODELS = ("Unconditional", "Markov Regular", "Markov Full History")
-SIZE_MODELS = ("Absolute", "Relative")
+SIZE_MODELS = ("Absolute", "Relative", "Relative by phase")
 VALID_STATUSES = {"matched", "hold_inferred"}
 VALID_MEETING_TYPES = {"regular", "extraordinary"}
 
@@ -169,6 +169,20 @@ def direction_probabilities(
     return temperature_scale(p, temperature)
 
 
+def _size_pool(moves, direction, size_model, previous):
+    """Use regular moves of the same sign. A hold breaks a consecutive run."""
+    if size_model == "Relative by phase":
+        continued = moves["previous_any"].eq(direction)
+        phase = moves.loc[moves["previous_any"].notna() & continued.eq(previous == direction)]
+        # Small cells fall back to all past moves of the same sign.
+        if len(phase) >= 5:
+            moves = phase
+    sizes = moves["delta_pp"].to_numpy(dtype=float)
+    if size_model != "Absolute":
+        sizes = sizes / moves["rate_before_pct"].to_numpy(dtype=float)
+    return sizes
+
+
 def predictive_distribution(
     train: pd.DataFrame,
     current: Mapping,
@@ -204,16 +218,15 @@ def predictive_distribution(
     if not np.isfinite(before).all() or np.any(before <= 0):
         raise ValueError("Historical pre-meeting rates must be positive")
 
-    up_size = ups["delta_pp"].to_numpy(dtype=float)
-    down_size = downs["delta_pp"].to_numpy(dtype=float)
-    if size_model == "Relative":
+    previous = current.get("previous_any")
+    if size_model == "Relative by phase" and previous not in DECISIONS:
+        raise ValueError("Phase conditioning requires previous_any")
+    up_size = _size_pool(ups, DECISIONS[0], size_model, previous)
+    down_size = _size_pool(downs, DECISIONS[2], size_model, previous)
+    if size_model != "Absolute":
         current_rate = _positive_number(current["rate_before_pct"], "current rate")
-        up_size = current_rate * (
-            up_size / ups["rate_before_pct"].to_numpy(dtype=float)
-        )
-        down_size = current_rate * (
-            down_size / downs["rate_before_pct"].to_numpy(dtype=float)
-        )
+        up_size = up_size * current_rate
+        down_size = down_size * current_rate
     x = np.concatenate((up_size, [0.0], down_size))
     w = np.concatenate((
         np.full(up_size.size, p[0] / up_size.size),
@@ -425,29 +438,31 @@ def simulate_policy_paths(
     train = model.regular_history
     up = train.loc[train["delta_pp"] > 0]
     down = train.loc[train["delta_pp"] < 0]
-    up_sizes = up["delta_pp"].to_numpy(dtype=float)
-    down_sizes = down["delta_pp"].to_numpy(dtype=float)
-    if model.size_model == "Relative":
-        up_sizes = up_sizes / up["rate_before_pct"].to_numpy(dtype=float)
-        down_sizes = down_sizes / down["rate_before_pct"].to_numpy(dtype=float)
+    # Partition only when phase conditioning is enabled. The baseline uses
+    # one draw per moving path in its original order, preserving seeded runs.
+    size_pools = {}
+    for direction, moves in ((0, up), (2, down)):
+        phases = (False, True) if model.size_model == "Relative by phase" else (None,)
+        for continued in phases:
+            previous = DECISIONS[direction] if continued else DECISIONS[1]
+            size_pools[direction, continued] = _size_pool(
+                moves, DECISIONS[direction], model.size_model, previous
+            )
 
     for event_date in dates:
         day = int((event_date - start).days)
         cumulative = np.cumsum(P[state], axis=1)
         next_state = (rng.random(n_paths)[:, None] > cumulative).sum(axis=1)
         delta = np.zeros(n_paths, dtype=float)
-        up_mask, down_mask = next_state == 0, next_state == 2
-
-        if np.any(up_mask):
-            draws = rng.integers(len(up_sizes), size=int(up_mask.sum()))
-            delta[up_mask] = up_sizes[draws]
-            if model.size_model == "Relative":
-                delta[up_mask] *= paths[day - 1, up_mask]
-        if np.any(down_mask):
-            draws = rng.integers(len(down_sizes), size=int(down_mask.sum()))
-            delta[down_mask] = down_sizes[draws]
-            if model.size_model == "Relative":
-                delta[down_mask] *= paths[day - 1, down_mask]
+        for (direction, continued), sizes in size_pools.items():
+            mask = next_state == direction
+            if continued is not None:
+                mask &= (state == direction) == continued
+            if mask.any():
+                draws = rng.integers(len(sizes), size=int(mask.sum()))
+                delta[mask] = sizes[draws]
+        if model.size_model != "Absolute":
+            delta *= paths[day - 1]
 
         paths[day:] += delta
         state = next_state
