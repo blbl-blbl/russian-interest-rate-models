@@ -5,6 +5,7 @@ legal formula, trade-price model, yield calculator or tax calculator.
 
 Conventions are explicit:
 * Coupon accrues for calendar dates (start_date, end_date], ACT / day_count.
+* With act/act-fixing, each day uses the year length of its lagged fixing date.
 * Simulated daily RUONIA inputs are percent per annum (14.0 = 14%).
 * Calendar/working-day observation lag is shifted BACKWARD; any fixing not
   supplied in the daily fixing grid raises an error (no look-ahead/guess).
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Sequence
+from typing import Literal, Sequence
 
 import numpy as np
 import pandas as pd
@@ -37,7 +38,7 @@ import pandas as pd
 class FloaterTerms:
     nominal_rub: float
     margin_pp: float = 0.0
-    day_count_basis: int = 365
+    day_count_basis: int | Literal["act/act-fixing"] = 365
     formula: str = "simple"
     observation_lag_days: int = 0
     lag_unit: str = "calendar"
@@ -95,11 +96,11 @@ def _validate_terms(terms: FloaterTerms) -> None:
     if _number(terms.nominal_rub, "nominal_rub") <= 0:
         raise ValueError("nominal_rub must be positive")
     _number(terms.margin_pp, "margin_pp")
-    if (
+    if terms.day_count_basis != "act/act-fixing" and (
         not isinstance(terms.day_count_basis, int)
         or terms.day_count_basis not in (360, 365, 366)
     ):
-        raise ValueError("day_count_basis must be 360, 365 or 366")
+        raise ValueError("day_count_basis must be 360, 365, 366 or act/act-fixing")
     if terms.formula not in ("simple", "compounded"):
         raise ValueError("formula must be simple or compounded")
     if (
@@ -272,13 +273,18 @@ def calculate_floater_cashflows(
         if period.known_coupon_rub is not None:
             coupon = np.full(n_paths, float(period.known_coupon_rub))
         else:
-            amount_days = notionals.sum()
+            required = _observation_dates(accrual, terms)
+            if terms.day_count_basis == "act/act-fixing":
+                year_fractions = 1.0 / np.where(required.is_leap_year, 366, 365)
+            else:
+                year_fractions = np.full(len(accrual), 1.0 / terms.day_count_basis)
+            weights = notionals * year_fractions
+            principal_years = weights.sum()
             if period.known_coupon_rate_pct is not None:
                 annual_rate = np.full(
                     n_paths, float(period.known_coupon_rate_pct)
                 )
             else:
-                required = _observation_dates(accrual, terms)
                 positions = fixing_dates.get_indexer(required)
                 if (positions < 0).any():
                     missing = required[positions < 0][:5].strftime("%Y-%m-%d")
@@ -287,30 +293,28 @@ def calculate_floater_cashflows(
                     )
                 daily_rates = index[positions] + float(terms.margin_pp)
                 if terms.formula == "simple":
-                    if amount_days <= 0:
+                    if principal_years <= 0:
                         raise ValueError("No outstanding principal in coupon")
                     annual_rate = (
-                        daily_rates * notionals[:, None]
-                    ).sum(axis=0) / amount_days
+                        daily_rates * weights[:, None]
+                    ).sum(axis=0) / principal_years
                 else:
                     if not np.allclose(notionals, notionals[0]):
                         raise ValueError(
                             "Compounded formula with intra-period amortization "
                             "requires issuer-specific handling"
                         )
-                    factors = 1.0 + daily_rates / (100 * terms.day_count_basis)
+                    factors = 1.0 + daily_rates * year_fractions[:, None] / 100
                     if np.any(factors <= 0):
                         raise ValueError("Invalid daily compounding factor")
                     annual_rate = (
                         np.prod(factors, axis=0) - 1
-                    ) * 100 * terms.day_count_basis / len(accrual)
+                    ) * 100 / year_fractions.sum()
             if terms.coupon_floor_pct is not None:
                 annual_rate = np.maximum(annual_rate, terms.coupon_floor_pct)
             if terms.coupon_cap_pct is not None:
                 annual_rate = np.minimum(annual_rate, terms.coupon_cap_pct)
-            coupon = (
-                annual_rate * amount_days / (100 * terms.day_count_basis)
-            )
+            coupon = annual_rate * principal_years / 100
 
         coupons[i] = coupon
         # An amortization is a cash payment; principal reductions for accrual

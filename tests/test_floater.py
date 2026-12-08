@@ -183,3 +183,11 @@ def test_reinvestment_rejects_mismatched_paths_and_missing_calendar_days():
             result, dates.delete(5), ruonia[np.arange(len(dates)) != 5],
             through_date="2026-01-10",
         )
+
+
+def test_act_act_uses_lagged_fixing_year_across_new_year():
+    dates = pd.date_range("2024-12-31", periods=2)
+    terms = FloaterTerms(1000, day_count_basis="act/act-fixing", observation_lag_days=7)
+    period = CouponPeriod("2025-01-06", "2025-01-08", "2025-01-08")
+    flows = calculate_floater_cashflows(terms, [period], dates, np.array([[12.0], [15.0]]))
+    assert flows.coupons_rub[0, 0] == pytest.approx(120 / 366 + 150 / 365)
