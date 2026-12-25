@@ -1,0 +1,38 @@
+name: Check public RUONIA bond fields
+on:
+  push:
+    branches: [model/vasichek]
+    paths: [.github/workflows/ruonia-zspread.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read MOEX ISS history and last-trade Z-spreads
+        shell: python
+        run: |
+          from concurrent.futures import ThreadPoolExecutor
+          import json, urllib.request
+          issues = ["RU000A107S10","RU000A1078S8","RU000A106ZL5"]
+          def report(item):
+              issue, hist = item
+              path = "engines/stock/markets/bonds/boards/TQCB/securities/"
+              url = "https://iss.moex.com/iss/" + ("history/" if hist else "") + path + issue + ".json?iss.meta=off"
+              if hist:
+                  url += "&from=2026-12-17&till=2026-12-25"
+              with urllib.request.urlopen(url, timeout=40) as response:
+                  doc = json.load(response)
+              keep = {"SECID","TRADEDATE","TRADE_SESSION_DATE","SYSTIME","SETTLEDATE","ACCRUEDINT",
+                      "LAST","CLOSE","YIELD","YIELDCLOSE","WAPRICE","YIELDATWAP","LASTTRADEDATE","NUMTRADES"}
+              for name, block in doc.items():
+                  cols = block["columns"]
+                  if issue == issues[0]:
+                      print(name, cols)
+                  for row in block["data"]:
+                      fields = {k:v for k,v in zip(cols,row) if k in keep or "ZSPREAD" in k}
+                      if fields and fields.get("TRADEDATE") in (None,"2026-12-17","2026-12-23","2026-12-24","2026-12-25"):
+                          print("Quote", issue, name, fields)
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              list(pool.map(report, [(i,h) for i in issues for h in (True,False)]))
