@@ -21,21 +21,21 @@ jobs:
           issues = ["RU000A107S10","RU000A1078S8","RU000A106ZL5"]
           def history(issue):
               url = ("https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards/TQCB/securities/"
-                     + issue + ".json?iss.meta=off&from=2026-11-30&till=2026-12-24")
-              for attempt in range(3):
+                     + issue + ".json?iss.meta=off&from=2026-11-30&till=2026-12-25")
+              for attempt in range(6):
                   try:
-                      with urllib.request.urlopen(url, timeout=42, context=ctx) as response:
+                      with urllib.request.urlopen(url, timeout=10, context=ctx) as response:
                           block = json.load(response)["history"]
                       keys = "TRADEDATE SECID TRADINGSESSION NUMTRADES CLOSE ACCINT YIELDCLOSE ZSPREAD WAPRICE ZSPREADATWAPRICE COUPONVALUE".split()
                       rows = [dict(zip(block["columns"],r)) for r in block["data"]]
                       if not rows:
                           raise ValueError("No TQCB rows")
                       for r in rows:
-                          print("DATA",json.dumps([r[k] for k in keys]))
+                          print("DATA",json.dumps([r[k] for k in keys]),flush=True)
                       return
                   except Exception as exc:
                       print("ISS error",issue,str(exc))
-                      if attempt == 2:
+                      if attempt == 5:
                           raise
           with ThreadPoolExecutor(max_workers=3) as pool:
               list(pool.map(history, issues))
