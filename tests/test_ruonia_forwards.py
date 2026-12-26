@@ -54,3 +54,28 @@ def test_moex_rejects_empty_or_stale_payload():
         response.json.return_value = {"curve": {"columns": ["tradedate", "rate"], "data": rows}}
         with pytest.raises(ValueError, match="No dated MOEX"):
             fw.download_moex(session, AS_OF, "test-token")
+
+
+def test_all_dash_days_in_history_are_skipped_without_substitution():
+    session = Mock()
+    response = session.get.return_value
+    response.content = b"""<archive>
+        <values><date>07-05-2025</date><value name="1Y">19,01</value></values>
+        <values><date>08-05-2025</date>
+          <value name="1W">--</value><value name="1Y"> -- </value></values>
+    </archive>"""
+    start, end = date(2025, 5, 7), date(2025, 5, 8)
+    assert fw.download_roisfix(session, start, end) == {start: {"1Y": 19.01}}
+    response.content = response.content.replace(b" -- ", b"19.01")
+    with pytest.raises(ValueError, match="Missing ROISfix"):
+        fw.download_roisfix(session, start, end)
+
+
+def test_duplicate_placeholder_cannot_hide_a_date_collision():
+    session = Mock()
+    session.get.return_value.content = b"""<archive>
+        <values><date>07-12-2026</date><value name="1Y">--</value></values>
+        <values><date>07-12-2026</date><value name="1Y">14.55</value></values>
+    </archive>"""
+    with pytest.raises(ValueError, match="duplicate"):
+        fw.download_roisfix(session, AS_OF, AS_OF)
