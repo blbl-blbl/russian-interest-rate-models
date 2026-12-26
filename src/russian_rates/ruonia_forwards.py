@@ -32,10 +32,12 @@ def download_roisfix(session, start, end):
     if root.tag != "archive":
         raise ValueError("Unexpected ROISfix response")
     result = {}
+    seen = set()
     for row in root.findall("values"):
         as_of = pd.to_datetime(row.findtext("date"), format="%d-%m-%Y").date()
-        if not start <= as_of <= end or as_of in result:
+        if not start <= as_of <= end or as_of in seen:
             raise ValueError(f"Unexpected or duplicate ROISfix date: {as_of}")
+        seen.add(as_of)
         quotes = {}
         for value in row.findall("value"):
             tenor = value.get("name")
@@ -43,8 +45,14 @@ def download_roisfix(session, start, end):
                 continue
             if tenor in quotes:
                 raise ValueError(f"Duplicate {tenor} quote on {as_of}")
-            quotes[tenor] = float((value.text or "").replace(",", "."))
-        result[as_of] = quotes
+            quotes[tenor] = (value.text or "").strip().replace(",", ".")
+        # NFA includes non-fixing dates (e.g. 2025-05-08) as all-dash rows.
+        # Never assign them a rate. A partial placeholder is a data error.
+        if quotes and all(q == "--" for q in quotes.values()):
+            continue
+        if not quotes or "--" in quotes.values():
+            raise ValueError(f"Missing ROISfix values for {as_of}")
+        result[as_of] = {k: float(v) for k, v in quotes.items()}
     return result
 
 
