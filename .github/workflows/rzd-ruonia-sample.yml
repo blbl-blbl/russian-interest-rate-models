@@ -34,20 +34,28 @@ jobs:
           keys = "TRADEDATE SECID TRADINGSESSION NUMTRADES VALUE VOLUME CLOSE ACCINT YIELDCLOSE ZSPREAD WAPRICE ZSPREADATWAPRICE COUPONVALUE FACEVALUE COUPONPERIOD MATDATE OFFERDATE BUYBACKDATE".split()
           from concurrent.futures import ThreadPoolExecutor
           def history(issue):
-              block = fetch("history/engines/stock/markets/bonds/boards/TQCB/securities/"
-                            + issue + ".json?iss.meta=off&from=2026-11-30&till=2026-12-25").get("history", {})
-              print("COL", issue, block.get("columns"), flush=True)
-              for row in rows(block):
-                  if str(row.get("TRADINGSESSION")) == "3":
-                      print("HIST30", json.dumps([row.get(k) for k in keys]),flush=True)
-              if not block.get("data"):
-                  import re
-                  url="https://smart-lab.ru/q/bonds/"+issue+"/yield/"
-                  with urllib.request.urlopen(url, timeout=12) as resp:
-                      page=resp.read().decode("utf-8")
-                  match=re.search(r"\bvar\s+aTradeResultsData\s*=\s*",page)
-                  parsed,_=json.JSONDecoder().raw_decode(page,match.end())
-                  for row in list(zip(*(parsed[k] for k in ("dates","close","yield","values"))))[-23:]:
-                      print("FALLBACK", issue, json.dumps(row), flush=True)
+              ofz=issue.startswith('SU')
+              board = 'TQOB' if ofz else 'TQCB'
+              start = '2026-12-24' if ofz else '2026-01-01'
+              keys = ('TRADEDATE SECID CLOSE YIELDCLOSE VALUE' if ofz else 'TRADEDATE SECID CLOSE ZSPREAD VALUE NUMTRADES MATDATE').split()
+              url=('history/engines/stock/markets/bonds/boards/'+board+'/securities/'
+                   +issue+'.json?iss.meta=off&from='+start+'&till=2026-12-25')
+              offset=0
+              for page in range(12):
+                  raw=fetch(url+'&start='+str(offset))
+                  block=raw.get('history',{})
+                  records=rows(block)
+                  if not records:
+                      print("END",issue,offset,flush=True)
+                      break
+                  for row in records:
+                      if str(row.get("TRADINGSESSION")) == "3":
+                          print("ANCHOR" if ofz else "HISTYEAR",json.dumps([row.get(k) for k in keys],separators=(',',':')),flush=True)
+                  offset+=len(records)
+                  cursor=rows(raw.get("history.cursor",{}))
+                  if (cursor and offset>=cursor[0]["TOTAL"]) or (not cursor and len(records)<100):
+                      break
+                  time.sleep(.7)
+              print("COUNT",issue,offset,flush=True)
           with ThreadPoolExecutor(max_workers=3) as pool:
-              list(pool.map(history, issues))
+              list(pool.map(history, ["SU29021RMFS1","SU29017RMFS9","SU29023RMFS7"]+issues))
