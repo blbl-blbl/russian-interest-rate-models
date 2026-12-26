@@ -1,0 +1,126 @@
+survey_month,published,expected_inflation_pct,sheet,cell,source
+2016-01,2016-03-03,16.714286,6,D44,https://www.cbr.ru/Collection/Collection/File/559/stat_Infl_exp_16-01.xlsx
+2016-02,2016-03-04,15.74,6,D45,https://www.cbr.ru/Collection/Collection/File/558/stat_Infl_exp_16-02.xlsx
+2016-03,2016-03-28,14.74,6,D46,https://www.cbr.ru/Collection/Collection/File/557/stat_Infl_exp_16-03.xlsx
+2016-04,2016-04-22,14.5987,6,D47,https://www.cbr.ru/Collection/Collection/File/556/stat_Infl_exp_16-04.xlsx
+2016-05,2016-06-10,13.6,6,D48,https://www.cbr.ru/Collection/Collection/File/555/stat_Infl_exp_16-05.xlsx
+2016-06,2016-07-06,14.1881,6,D49,https://www.cbr.ru/Collection/Collection/File/554/stat_Infl_exp_16-06.xlsx
+2016-07,2016-07-27,14.2875,6,D50,https://www.cbr.ru/Collection/Collection/File/553/stat_Infl_exp_16-07.xlsx
+2016-08,2016-08-29,12.5623,6,D51,https://www.cbr.ru/Collection/Collection/File/552/stat_Infl_exp_16-08.xlsx
+2016-09,2016-09-23,14.2065,6,D52,https://www.cbr.ru/Collection/Collection/File/551/stat_Infl_exp_16-09.xlsx
+2016-10,2016-10-25,12.3462,6,D53,https://www.cbr.ru/Collection/Collection/File/550/stat_Infl_exp_16-10.xlsx
+2016-11,2016-12-07,13.677378,6,D54,https://www.cbr.ru/Collection/Collection/File/549/stat_Infl_exp_16-11.xlsx
+2016-12,2016-12-21,12.3526,6,D55,https://www.cbr.ru/Collection/Collection/File/548/stat_Infl_exp_16-12.xlsx
+2017-01,2017-02-02,11.4855,6,D56,https://www.cbr.ru/Collection/Collection/File/547/stat_Infl_exp_17-01.xlsx
+2017-02,2017-03-03,12.8791,6,D57,https://www.cbr.ru/Collection/Collection/File/546/stat_Infl_exp_17-02.xlsx
+2017-03,2017-03-28,11.162069,6,D58,https://www.cbr.ru/Collection/Collection/File/545/stat_Infl_exp_17-03.xlsx
+2017-04,2017-04-28,10.959,6,D59,https://www.cbr.ru/Collection/Collection/File/544/stat_Infl_exp_17-04.xlsx
+2017-05,2017-05-30,10.2704,6,D60,https://www.cbr.ru/Collection/Collection/File/543/stat_Infl_exp_17-05.xlsx
+2017-06,2017-06-27,10.3398,6,D61,https://www.cbr.ru/Collection/Collection/File/542/stat_Infl_exp_17-06.xlsx
+2017-07,2017-08-02,10.6924,6,D62,https://www.cbr.ru/Collection/Collection/File/541/stat_Infl_exp_17-07.xlsx
+2017-08,2017-08-31,9.527,6,D63,https://www.cbr.ru/Collection/Collection/File/640/stat_infl_exp_17-08.xlsx
+2017-09,2017-10-02,9.5559,8,D64,https://www.cbr.ru/Collection/Collection/File/1637/stat_Infl_exp_17-09.xlsx
+2017-10,2017-11-02,9.85,8,D65,https://www.cbr.ru/Collection/Collection/File/2527/stat_Infl_exp_17-10.xlsx
+2017-11,2017-11-28,8.6866,8,D66,https://www.cbr.ru/Collection/Collection/File/2538/stat_Infl_exp_17-11.xlsx
+2017-12,2017-12-21,8.7425,8,D67,https://www.cbr.ru/Collection/Collection/File/3730/stat_Infl_exp_17-12.xlsx
+2018-01,2018-02-02,8.8793,12,D68,https://www.cbr.ru/Collection/Collection/File/4535/stat_Infl_exp_18-01.xlsx
+2018-02,2018-03-05,8.4402,12,D69,https://www.cbr.ru/Collection/Collection/File/4618/stat_Infl_exp_18-02.xlsx
+2018-03,2018-04-04,8.4687,12,D70,https://www.cbr.ru/Collection/Collection/File/4704/stat_Infl_exp_18-03.xlsx
+2018-04,2018-04-28,7.8145,12,D71,https://www.cbr.ru/Collection/Collection/File/5923/stat_Infl_exp_18-04.xlsx
+2018-05,2018-05-30,8.5564,12,D72,https://www.cbr.ru/Collection/Collection/File/5949/stat_Infl_exp_18-05.xlsx
+2018-06,2018-07-27,9.8368,12,D73,https://www.cbr.ru/Collection/Collection/File/7410/stat_Infl_exp_18-06.xlsx
+2018-07,2018-08-09,9.6818,12,D74,https://www.cbr.ru/Collection/Collection/File/7426/stat_Infl_exp_18-07.xlsx
+2018-08,2018-08-31,9.9011,12,D75,https://www.cbr.ru/Collection/Collection/File/7469/stat_Infl_exp_18-08.xlsx
+2018-09,2018-09-28,10.0697,12,D76,https://www.cbr.ru/Collection/Collection/File/7493/stat_Infl_exp_18-09.xlsx
+2018-10,2018-10-30,9.3386,12,D77,https://www.cbr.ru/Collection/Collection/File/9380/stat_Infl_exp_18-10.xlsx
+2018-11,2018-11-28,9.8309,12,D78,https://www.cbr.ru/Collection/Collection/File/10437/stat_Infl_exp_18-11.xlsx
+2018-12,2018-12-28,10.2363,12,D79,https://www.cbr.ru/Collection/Collection/File/14202/stat_Infl_exp_18-12.xlsx
+2019-01,2019-02-12,10.3632,Данные для графиков,Z76,https://www.cbr.ru/Collection/Collection/File/14265/stat_Infl_exp_19-01.xlsx
+2019-02,2019-03-05,10.1363,Данные для графиков,AA76,https://www.cbr.ru/Collection/Collection/File/15749/stat_Infl_exp_19-02.xlsx
+2019-03,2019-03-27,9.1406,Данные для графиков,AB76,https://www.cbr.ru/Collection/Collection/File/18955/stat_Infl_exp_19-03.xlsx
+2019-04,2019-04-29,9.39,Данные для графиков,AC76,https://www.cbr.ru/Collection/Collection/File/19691/stat_Infl_exp_19-04.xlsx
+2019-05,2019-06-05,9.2639,Данные для графиков,AD76,https://www.cbr.ru/Collection/Collection/File/19799/stat_Infl_exp_19-05.xlsx
+2019-06,2019-06-28,9.4292,Данные для графиков,AE76,https://www.cbr.ru/Collection/Collection/File/20004/stat_Infl_exp_19-06.xlsx
+2019-07,2019-07-30,9.3712,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/21131/stat_Infl_exp_19-07.xlsx
+2019-08,2019-08-29,9.1104,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/22626/stat_Infl_exp_19-08.xlsx
+2019-09,2019-09-30,8.8941,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/23723/stat_Infl_exp_19-09.xlsx
+2019-10,2019-10-24,8.6122,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/23982/stat_Infl_exp_19-10.xlsx
+2019-11,2019-12-03,8.2566,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/25497/stat_Infl_exp_19-11.xlsx
+2019-12,2019-12-26,9.0219,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/25695/stat_Infl_exp_19-12.xlsx
+2020-01,2020-01-30,8.2594,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/25862/stat_Infl_exp_20-01.xlsx
+2020-02,2020-02-27,7.9343,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/27426/stat_Infl_exp_20-02.xlsx
+2020-03,2020-03-25,7.8881,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/27762/stat_Infl_exp_20-03.xlsx
+2020-08,2020-08-26,8.8231,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/29175/stat_Infl_exp_20-08.xlsx
+2020-09,2020-09-24,8.9478,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/29312/stat_Infl_exp_20-09.xlsx
+2020-10,2020-10-26,9.668,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/29380/stat_Infl_exp_20-10.xlsx
+2020-11,2020-11-25,10.1207,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/31577/stat_Infl_exp_20-11.xlsx
+2020-12,2020-12-24,11.507,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/31786/stat_Infl_exp_20-12.xlsx
+2021-01,2021-02-03,10.4836,Данные для графиков,V77,https://www.cbr.ru/Collection/Collection/File/31950/stat_Infl_exp_21-01.xlsx
+2021-02,2021-03-01,9.8636,Данные для графиков,W77,https://www.cbr.ru/Collection/Collection/File/32044/stat_Infl_exp_21-02.xlsx
+2021-03,2021-03-25,10.0714,Данные для графиков,X77,https://www.cbr.ru/Collection/Collection/File/32135/stat_Infl_exp_21-03.xlsx
+2021-04,2021-04-26,11.879,Данные для графиков,Y77,https://www.cbr.ru/Collection/Collection/File/32234/stat_Infl_exp_21-04.xlsx
+2021-05,2021-05-28,11.3279,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/34343/stat_Infl_exp_21-05.xlsx
+2021-06,2021-06-25,11.9136,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/35447/stat_Infl_exp_21-06.xlsx
+2021-07,2021-07-26,13.3997,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/35501/stat_Infl_exp_21-07.xlsx
+2021-08,2021-08-26,12.4946,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/35572/stat_Infl_exp_21-08.xlsx
+2021-09,2021-09-24,12.3028,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/36938/stat_Infl_exp_21-09.xlsx
+2021-10,2021-10-25,13.6222,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/39000/stat_Infl_exp_21-10.xlsx
+2021-11,2021-11-25,13.4727,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/39355/stat_Infl_exp_21-11.xlsx
+2021-12,2021-12-23,14.7674,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/39662/stat_Infl_exp_21-12.xlsx
+2022-01,2022-02-02,13.7279,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/39741/stat_Infl_exp_22-01.xlsx
+2022-02,2022-02-28,13.5372,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/40846/stat_Infl_exp_22-02.xlsx
+2022-03,2022-03-23,18.3345,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/40894/stat_Infl_exp_22-03.xlsx
+2022-04,2022-04-21,12.5387,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/40949/stat_Infl_exp_22-04.xlsx
+2022-05,2022-05-25,11.4809,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/41013/stat_Infl_exp_22-05.xlsx
+2022-06,2022-06-24,12.3659,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/42131/stat_Infl_exp_22-06.xlsx
+2022-07,2022-07-20,10.8218,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/42184/stat_Infl_exp_22-07.xlsx
+2022-08,2022-08-24,11.9815,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/42261/stat_Infl_exp_22-08.xlsx
+2022-09,2022-09-21,12.4884,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/42347/stat_Infl_exp_22-09.xlsx
+2022-10,2022-10-25,12.8386,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/43427/stat_Infl_exp_22-10.xlsx
+2022-11,2022-11-24,12.2257,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/43499/stat_Infl_exp_22-11.xlsx
+2022-12,2022-12-21,12.1275,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/43586/stat_Infl_exp_22-12.xlsx
+2023-01,2023-01-31,11.6154,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/43699/stat_Infl_exp_23-01.xlsx
+2023-02,2023-02-27,12.1595,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/43792/stat_Infl_exp_23-02.xlsx
+2023-03,2023-03-22,10.7132,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/43862/stat_Infl_exp_23-03.xlsx
+2023-04,2023-04-20,10.3542,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/43922/stat_Infl_exp_23-04.xlsx
+2023-05,2023-05-24,10.8053,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/44019/stat_Infl_exp_23-05.xlsx
+2023-06,2023-06-26,10.1907,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/45102/stat_Infl_exp_23-06.xlsx
+2023-07,2023-07-25,11.0586,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/45186/stat_Infl_exp_23-07.xlsx
+2023-08,2023-08-23,11.5194,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/46281/stat_Infl_exp_23-08.xlsx
+2023-09,2023-09-26,11.7208,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/46359/stat_Infl_exp_23-09.xlsx
+2023-10,2023-10-24,11.165,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/46532/stat_Infl_exp_23-10.xlsx
+2023-11,2023-11-23,12.1777,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/46606/stat_Infl_exp_23-11.xlsx
+2023-12,2023-12-25,14.2423,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/47712/stat_Infl_exp_23-12.xlsx
+2024-01,2024-01-31,12.7157,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/47814/stat_Infl_exp_24-01.xlsx
+2024-02,2024-02-21,11.8985,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/48911/stat_Infl_exp_24-02.xlsx
+2024-03,2024-03-25,11.4659,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/49031/stat_Infl_exp_24-03.xlsx
+2024-04,2024-04-27,10.9688,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/49122/stat_Infl_exp_24-04.xlsx
+2024-05,2024-05-23,11.7072,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/49174/stat_Infl_exp_24-05.xlsx
+2024-06,2024-06-25,11.9129,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/49261/stat_Infl_exp_24-06.xlsx
+2024-07,2024-07-29,12.4143,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/49413/stat_Infl_exp_24-07.xlsx
+2024-08,2024-08-26,12.8889,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/50568/stat_Infl_exp_24-08.xlsx
+2024-09,2024-09-25,12.5205,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/50656/stat_Infl_exp_24-09.xlsx
+2024-10,2024-10-28,13.4127,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/50774/Infl_exp_24-10.xlsx
+2024-11,2024-11-25,13.3667,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/54835/Infl_exp_24-11.xlsx
+2024-12,2024-12-25,13.9412,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/54941/Infl_exp_24-12.xlsx
+2025-01,2025-02-05,14.033,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/55069/Infl_exp_25-01.xlsx
+2025-02,2025-02-26,13.7157,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/55145/Infl_exp_25-02.xlsx
+2025-03,2025-03-26,12.9262,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/55275/Infl_exp_25-03.xlsx
+2025-04,2025-04-28,13.1019,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/55832/Infl_exp_25-04.xlsx
+2025-05,2025-05-27,13.4,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/55895/Infl_exp_25-05.xlsx
+2025-06,2025-06-25,13.0497,Данные для графиков,AE77,https://www.cbr.ru/Collection/Collection/File/55986/Infl_exp_25-06.xlsx
+2025-07,2025-07-28,13.0479,Данные для графиков,AF77,https://www.cbr.ru/Collection/Collection/File/57095/Infl_exp_25-07.xlsx
+2025-08,2025-08-27,13.4838,Данные для графиков,AG77,https://www.cbr.ru/Collection/Collection/File/57180/Infl_exp_25-08.xlsx
+2025-09,2025-09-24,12.6022,Данные для графиков,AH77,https://www.cbr.ru/Collection/Collection/File/57277/Infl_exp_25-09.xlsx
+2025-10,2025-10-29,12.6062,Данные для графиков,AI77,https://www.cbr.ru/Collection/Collection/File/59360/Infl_exp_25-10.xlsx
+2025-11,2025-11-27,13.2692,Данные для графиков,AJ77,https://www.cbr.ru/Collection/Collection/File/59434/Infl_exp_25-11.xlsx
+2025-12,2025-12-24,13.6944,Данные для графиков,AK77,https://www.cbr.ru/Collection/Collection/File/59523/Infl_exp_25-12.xlsx
+2026-01,2026-02-03,13.663,Данные для графиков,Z77,https://www.cbr.ru/Collection/Collection/File/59614/Infl_exp_26-01.xlsx
+2026-02,2026-02-26,13.1497,Данные для графиков,AA77,https://www.cbr.ru/Collection/Collection/File/59681/Infl_exp_26-02.xlsx
+2026-03,2026-03-25,13.3889,Данные для графиков,AB77,https://www.cbr.ru/Collection/Collection/File/59761/Infl_exp_26-03.xlsx
+2026-04,2026-04-27,12.9153,Данные для графиков,AC77,https://www.cbr.ru/Collection/Collection/File/60881/Infl_exp_26-04.xlsx
+2026-05,2026-05-26,13.0228,Данные для графиков,AD77,https://www.cbr.ru/Collection/Collection/File/61004/Infl_exp_26-05.xlsx
+2026-06,2026-06-24,12.4462,Данные для графиков,AE109,https://www.cbr.ru/Collection/Collection/File/62084/Infl_exp_26-06.xlsx
+2026-07,2026-07-28,14.7045,Данные для графиков,AF111,https://www.cbr.ru/Collection/Collection/File/62222/Infl_exp_26-07.xlsx
+2026-08,2026-08-26,13.6727,Данные для графиков,AG111,https://www.cbr.ru/Collection/Collection/File/62292/Infl_exp_26-08.xlsx
+2026-09,2026-09-29,14.1617,Данные для графиков,AH111,https://www.cbr.ru/Collection/Collection/File/62395/Infl_exp_26-09.xlsx
