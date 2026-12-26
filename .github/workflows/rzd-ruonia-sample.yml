@@ -17,10 +17,10 @@ jobs:
           # Extra Russian Trusted Root CA for the public ISS host as in stage 20.
           ctx.load_verify_locations(cadata="-----BEGIN CERTIFICATE-----\nMIIFwjCCA6qgAwIBAgICEAAwDQYJKoZIhvcNAQELBQAwcDELMAkGA1UEBhMCUlUx\nPzA9BgNVBAoMNlRoZSBNaW5pc3RyeSBvZiBEaWdpdGFsIERldmVsb3BtZW50IGFu\nZCBDb21tdW5pY2F0aW9uczEgMB4GA1UEAwwXUnVzc2lhbiBUcnVzdGVkIFJvb3Qg\nQ0EwHhcNMjIwMzAxMjEwNDE1WhcNMzIwMjI3MjEwNDE1WjBwMQswCQYDVQQGEwJS\nVTE/MD0GA1UECgw2VGhlIE1pbmlzdHJ5IG9mIERpZ2l0YWwgRGV2ZWxvcG1lbnQg\nYW5kIENvbW11bmljYXRpb25zMSAwHgYDVQQDDBdSdXNzaWFuIFRydXN0ZWQgUm9v\ndCBDQTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAMfFOZ8pUAL3+r2n\nqqE0Zp52selXsKGFYoG0GM5bwz1bSFtCt+AZQMhkWQheI3poZAToYJu69pHLKS6Q\nXBiwBC1cvzYmUYKMYZC7jE5YhEU2bSL0mX7NaMxMDmH2/NwuOVRj8OImVa5s1F4U\nzn4Kv3PFlDBjjSjXKVY9kmjUBsXQrIHeaqmUIsPIlNWUnimXS0I0abExqkbdrXbX\nYwCOXhOO2pDUx3ckmJlCMUGacUTnylyQW2VsJIyIGA8V0xzdaeUXg0VZ6ZmNUr5Y\nBer/EAOLPb8NYpsAhJe2mXjMB/J9HNsoFMBFJ0lLOT/+dQvjbdRZoOT8eqJpWnVD\nU+QL/qEZnz57N88OWM3rabJkRNdU/Z7x5SFIM9FrqtN8xewsiBWBI0K6XFuOBOTD\n4V08o4TzJ8+Ccq5XlCUW2L48pZNCYuBDfBh7FxkB7qDgGDiaftEkZZfApRg2E+M9\nG8wkNKTPLDc4wH0FDTijhgxR3Y4PiS1HL2Zhw7bD3CbslmEGgfnnZojNkJtcLeBH\nBLa52/dSwNU4WWLubaYSiAmA9IUMX1/RpfpxOxd4Ykmhz97oFbUaDJFipIggx5sX\nePAlkTdWnv+RWBxlJwMQ25oEHmRguNYf4Zr/Rxr9cS93Y+mdXIZaBEE0KS2iLRqa\nOiWBki9IMQU4phqPOBAaG7A+eP8PAgMBAAGjZjBkMB0GA1UdDgQWBBTh0YHlzlpf\nBKrS6badZrHF+qwshzAfBgNVHSMEGDAWgBTh0YHlzlpfBKrS6badZrHF+qwshzAS\nBgNVHRMBAf8ECDAGAQH/AgEEMA4GA1UdDwEB/wQEAwIBhjANBgkqhkiG9w0BAQsF\nAAOCAgEAALIY1wkilt/urfEVM5vKzr6utOeDWCUczmWX/RX4ljpRdgF+5fAIS4vH\ntmXkqpSCOVeWUrJV9QvZn6L227ZwuE15cWi8DCDal3Ue90WgAJJZMfTshN4OI8cq\nW9E4EG9wglbEtMnObHlms8F3CHmrw3k6KmUkWGoa+/ENmcVl68u/cMRl1JbW2bM+\n/3A+SAg2c6iPDlehczKx2oa95QW0SkPPWGuNA/CE8CpyANIhu9XFrj3RQ3EqeRcS\nAQQod1RNuHpfETLU/A2gMmvn/w/sx7TB3W5BPs6rprOA37tutPq9u6FTZOcG1Oqj\nC/B7yTqgI7rbyvox7DEXoX7rIiEqyNNUguTk/u3SZ4VXE2kmxdmSh3TQvybfbnXV\n4JbCZVaqiZraqc7oZMnRoWrXRG3ztbnbes/9qhRGI7PqXqeKJBztxRTEVj8ONs1d\nWN5szTwaPIvhkhO3CO5ErU2rVdUr89wKpNXbBODFKRtgxUT70YpmJ46VVaqdAhOZ\nD9EUUn4YaeLaS8AjSF/h7UkjOibNc4qVDiPP+rkehFWM66PVnP1Msh93tc+taIfC\nEYVMxjh8zNbFuoc7fzvvrFILLe7ifvEIUqSVIC/AzplM/Jxw7buXFeGP1qVCBEHq\n391d/9RAfaZ12zkwFsl+IKwE/OZxW8AHa9i1p4GO0YSNuczzEm4=\n-----END CERTIFICATE-----\n")
           def fetch(path):
-              for attempt in range(4):
+              for attempt in range(3):
                   try:
                       url = "https://iss.moex.com/iss/" + path
-                      with urllib.request.urlopen(url, timeout=15, context=ctx) as response:
+                      with urllib.request.urlopen(url, timeout=8, context=ctx) as response:
                           return json.load(response)
                   except Exception as exc:
                       print("ISS retry", type(exc).__name__, str(exc)[:120])
@@ -32,23 +32,22 @@ jobs:
           
           issues = ["RU000A106K43","RU000A106VV3","RU000A106ZL5","RU000A108Z85","RU000A109PF2"]
           keys = "TRADEDATE SECID TRADINGSESSION NUMTRADES VALUE VOLUME CLOSE ACCINT YIELDCLOSE ZSPREAD WAPRICE ZSPREADATWAPRICE COUPONVALUE FACEVALUE COUPONPERIOD MATDATE OFFERDATE BUYBACKDATE".split()
-          for issue in issues:
+          from concurrent.futures import ThreadPoolExecutor
+          def history(issue):
               block = fetch("history/engines/stock/markets/bonds/boards/TQCB/securities/"
                             + issue + ".json?iss.meta=off&from=2026-11-30&till=2026-12-25").get("history", {})
-              print("COL", issue, block.get("columns"))
+              print("COL", issue, block.get("columns"), flush=True)
               for row in rows(block):
-                  if row.get("TRADINGSESSION") == 3:
-                      print("HIST30", json.dumps([row.get(k) for k in keys]))
-              time.sleep(.4)
-          for issue in issues:
-              data = fetch("securities/" + issue + "/bondization.json?iss.meta=off&limit=100")
-              for kind in ("amortizations","offers","coupons"):
-                  block = data.get(kind, {})
-                  if not block:
-                      print("No block",issue,kind)
-                      continue
-                  for row in rows(block):
-                      if kind=="coupons" and not ("2026-08-01" <= row["coupondate"] <= "2027-02-01"):
-                          continue
-                      print("META30",issue,kind,json.dumps(row,ensure_ascii=False))
-              time.sleep(.4)
+                  if str(row.get("TRADINGSESSION")) == "3":
+                      print("HIST30", json.dumps([row.get(k) for k in keys]),flush=True)
+              if not block.get("data"):
+                  import re
+                  url="https://smart-lab.ru/q/bonds/"+issue+"/yield/"
+                  with urllib.request.urlopen(url, timeout=12) as resp:
+                      page=resp.read().decode("utf-8")
+                  match=re.search(r"\bvar\s+aTradeResultsData\s*=\s*",page)
+                  parsed,_=json.JSONDecoder().raw_decode(page,match.end())
+                  for row in list(zip(*(parsed[k] for k in ("dates","close","yield","values"))))[-23:]:
+                      print("FALLBACK", issue, json.dumps(row), flush=True)
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              list(pool.map(history, issues))
