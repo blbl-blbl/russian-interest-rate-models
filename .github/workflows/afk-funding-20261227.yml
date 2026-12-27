@@ -52,10 +52,7 @@ jobs:
               txt=subprocess.run(["pdftotext","-layout","-","-"],capture_output=True,input=b,timeout=35).stdout.decode()
               print("DATA",i,len(txt))
               lines=[" ".join(t.split())for t in txt.splitlines() if t.strip()]
-              if i=="1951265":
-                  extract=[t for j,t in enumerate(lines) if j>275 and (re.search(r"\d{3}|кредит|заемн|заёмн|займ|размер|обязательств|участия в|расходы|процент|денежн|гаранти|погаш|соотве|привлеч|связанн|поруч|события|сторон|ликвидно|облигац|сделк|дивиден|обеспеч|оценочн|рефинансир|изменен|ценны",t,re.I))]
-              else:
-                  extract=[l for j,l in enumerate(lines) if any(re.search(r"220 млрд|120 млрд|40 млрд|отсрочки платежа|структурн.{1,5}сделк|2030 года|невыбранн",t,re.I) for t in lines[max(0,j-23):j+2])]
-              for j in range(0,len(extract),140):
-                  emit("notes"+i+"_"+str(j),extract[j:j+140])
-          for n in ("1951265","1943219"):report(n)
+              keys=["307,755,000","94,245,000","погашения основных видов","23,097,094","привлекло займы от дочерних","погашать текущие","271,168,218","операций со связанными","59,","выкупленных собственных","прогноз денежных потоков"]
+              extract=[l for j,l in enumerate(lines) if any(any(key in t for key in keys) for t in lines[max(0,j-6):j+6])]
+              emit("checks",extract)
+          report("1951265")
