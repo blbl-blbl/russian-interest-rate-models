@@ -18,9 +18,9 @@ jobs:
           # Existing Russian Trusted Root CA, only used for public ISS requests.
           ctx.load_verify_locations(cadata="-----BEGIN CERTIFICATE-----\nMIIFwjCCA6qgAwIBAgICEAAwDQYJKoZIhvcNAQELBQAwcDELMAkGA1UEBhMCUlUx\nPzA9BgNVBAoMNlRoZSBNaW5pc3RyeSBvZiBEaWdpdGFsIERldmVsb3BtZW50IGFu\nZCBDb21tdW5pY2F0aW9uczEgMB4GA1UEAwwXUnVzc2lhbiBUcnVzdGVkIFJvb3Qg\nQ0EwHhcNMjIwMzAxMjEwNDE1WhcNMzIwMjI3MjEwNDE1WjBwMQswCQYDVQQGEwJS\nVTE/MD0GA1UECgw2VGhlIE1pbmlzdHJ5IG9mIERpZ2l0YWwgRGV2ZWxvcG1lbnQg\nYW5kIENvbW11bmljYXRpb25zMSAwHgYDVQQDDBdSdXNzaWFuIFRydXN0ZWQgUm9v\ndCBDQTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAMfFOZ8pUAL3+r2n\nqqE0Zp52selXsKGFYoG0GM5bwz1bSFtCt+AZQMhkWQheI3poZAToYJu69pHLKS6Q\nXBiwBC1cvzYmUYKMYZC7jE5YhEU2bSL0mX7NaMxMDmH2/NwuOVRj8OImVa5s1F4U\nzn4Kv3PFlDBjjSjXKVY9kmjUBsXQrIHeaqmUIsPIlNWUnimXS0I0abExqkbdrXbX\nYwCOXhOO2pDUx3ckmJlCMUGacUTnylyQW2VsJIyIGA8V0xzdaeUXg0VZ6ZmNUr5Y\nBer/EAOLPb8NYpsAhJe2mXjMB/J9HNsoFMBFJ0lLOT/+dQvjbdRZoOT8eqJpWnVD\nU+QL/qEZnz57N88OWM3rabJkRNdU/Z7x5SFIM9FrqtN8xewsiBWBI0K6XFuOBOTD\n4V08o4TzJ8+Ccq5XlCUW2L48pZNCYuBDfBh7FxkB7qDgGDiaftEkZZfApRg2E+M9\nG8wkNKTPLDc4wH0FDTijhgxR3Y4PiS1HL2Zhw7bD3CbslmEGgfnnZojNkJtcLeBH\nBLa52/dSwNU4WWLubaYSiAmA9IUMX1/RpfpxOxd4Ykmhz97oFbUaDJFipIggx5sX\nePAlkTdWnv+RWBxlJwMQ25oEHmRguNYf4Zr/Rxr9cS93Y+mdXIZaBEE0KS2iLRqa\nOiWBki9IMQU4phqPOBAaG7A+eP8PAgMBAAGjZjBkMB0GA1UdDgQWBBTh0YHlzlpf\nBKrS6badZrHF+qwshzAfBgNVHSMEGDAWgBTh0YHlzlpfBKrS6badZrHF+qwshzAS\nBgNVHRMBAf8ECDAGAQH/AgEEMA4GA1UdDwEB/wQEAwIBhjANBgkqhkiG9w0BAQsF\nAAOCAgEAALIY1wkilt/urfEVM5vKzr6utOeDWCUczmWX/RX4ljpRdgF+5fAIS4vH\ntmXkqpSCOVeWUrJV9QvZn6L227ZwuE15cWi8DCDal3Ue90WgAJJZMfTshN4OI8cq\nW9E4EG9wglbEtMnObHlms8F3CHmrw3k6KmUkWGoa+/ENmcVl68u/cMRl1JbW2bM+\n/3A+SAg2c6iPDlehczKx2oa95QW0SkPPWGuNA/CE8CpyANIhu9XFrj3RQ3EqeRcS\nAQQod1RNuHpfETLU/A2gMmvn/w/sx7TB3W5BPs6rprOA37tutPq9u6FTZOcG1Oqj\nC/B7yTqgI7rbyvox7DEXoX7rIiEqyNNUguTk/u3SZ4VXE2kmxdmSh3TQvybfbnXV\n4JbCZVaqiZraqc7oZMnRoWrXRG3ztbnbes/9qhRGI7PqXqeKJBztxRTEVj8ONs1d\nWN5szTwaPIvhkhO3CO5ErU2rVdUr89wKpNXbBODFKRtgxUT70YpmJ46VVaqdAhOZ\nD9EUUn4YaeLaS8AjSF/h7UkjOibNc4qVDiPP+rkehFWM66PVnP1Msh93tc+taIfC\nEYVMxjh8zNbFuoc7fzvvrFILLe7ifvEIUqSVIC/AzplM/Jxw7buXFeGP1qVCBEHq\n391d/9RAfaZ12zkwFsl+IKwE/OZxW8AHa9i1p4GO0YSNuczzEm4=\n-----END CERTIFICATE-----\n")
           def get(path):
-              for retry in range(3):
+              for retry in range(4):
                   try:
-                      with urllib.request.urlopen("https://iss.moex.com/iss/"+path, timeout=9, context=ctx) as f:
+                      with urllib.request.urlopen("https://iss.moex.com/iss/"+path, timeout=12, context=ctx) as f:
                           return json.load(f)
                   except Exception as e:
                       print("ISS retry", type(e).__name__, flush=True)
@@ -33,18 +33,29 @@ jobs:
               encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode()
               for j in range(0,len(encoded),2800):
                   print("VAL33",i,j,encoded[j:j+2800],flush=True)
-          def collect(i):
-              base="engines/stock/markets/bonds/boards/TQCB/securities/"+i
-              current=get(base+".json?iss.meta=off")
+          ids=["RU000A106ZL5","RU000A108Z85","RU000A106K43","RU000A109PF2","RU000A106VV3","RU000A107X96","RU000A10C6S0","RU000A106LL5","RU000A105YH8","RU000A107AU7","RU000A108GL1","RU000A106Z46","RU000A107SM6","RU000A107GX8","RU000A106375","RU000A107ET1","RU000A107084","RU000A107T27"]
+          root="engines/stock/markets/bonds/boards/TQCB/securities"
+          def quotes():
+              url=root+".json?iss.meta=off&securities="+",".join(ids)+"&iss.only=securities,marketdata"
+              snapshot=get(url)
+              a={r["SECID"]:r for r in records(snapshot.get("marketdata",{})) if r["SECID"] in ids}
+              b={r["SECID"]:r for r in records(snapshot.get("securities",{})) if r["SECID"] in ids}
+              print("DATA board",len(a),len(b),flush=True)
+              for i in ids:
+                  if i in a and i in b: emit(i,[[a[i]],[b[i]]])
+              return [i for i in ids if i not in a or i not in b]
+          def one(i):
+              current=get(root+"/"+i+".json?iss.meta=off&iss.only=marketdata,securities")
+              m=records(current.get("marketdata",{}))
+              t=records(current.get("securities",{}))
+              print("DATA",i,len(m),len(t),flush=True)
+              if m and t: emit(i,[m,t])
+          def sched(i):
               terms=get("securities/"+i+"/bondization.json?iss.meta=off&limit=100")
-              h=get("history/"+base+".json?iss.meta=off&from=2026-12-25&till=2026-12-25")
-              md=records(current.get("marketdata",{}))
-              rec=records(current.get("securities",{}))
-              hist=records(h.get("history",{}))
               cp=[[r.get(k) for k in ("startdate","coupondate","recorddate","value","valueprc","facevalue")] for r in records(terms.get("coupons",{})) if "2026-01-01"<=r["coupondate"]]
-              print("DATA",i,len(md),len(rec),len(hist),len(cp),flush=True)
-              emit(i,[md,rec,hist,cp])
-              time.sleep(.4)
-          issues=["RU000A106ZL5","RU000A108Z85","RU000A106K43","RU000A109PF2","RU000A106VV3","RU000A107X96","RU000A10C6S0","RU000A106LL5","RU000A105YH8","RU000A107AU7","RU000A108GL1","RU000A106Z46","RU000A107SM6","RU000A107GX8","RU000A106375","RU000A107ET1","RU000A107084","RU000A107T27"]
+              print("DATA schedule",i,len(cp),flush=True)
+              if cp: emit("C"+i,cp)
+          missing=quotes()
           with ThreadPoolExecutor(max_workers=3) as pool:
-              list(pool.map(collect,issues))
+              list(pool.map(one,sorted(missing,key=lambda i:i not in ["RU000A105YH8","RU000A106K43","RU000A107AU7","RU000A108Z85"])))
+              list(pool.map(sched,["RU000A105YH8","RU000A106LL5","RU000A107084","RU000A107AU7","RU000A107X96"]))
