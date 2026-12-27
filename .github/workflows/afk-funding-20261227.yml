@@ -33,12 +33,35 @@ jobs:
               encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode()
               for j in range(0,len(encoded),2800):
                   print("VAL33",i,j,encoded[j:j+2800],flush=True)
-          def one(i):
-              r=get("securities/"+i+"/bondization.json?iss.meta=off&iss.only=amortizations,offers")
-              emit(i,{k:records(r.get(k,{})) for k in ["amortizations","offers"]})
-          with ThreadPoolExecutor(3) as pool:
-              list(pool.map(one,["RU000A10DPW4","RU000A10EE87","RU000A10FA72"]))
-          s=get("engines/stock/markets/shares/boards/TQBR/securities.json?securities=OZON,MTSS,AFKS,SGZH,ETLN&iss.meta=off&iss.only=securities,marketdata")
-          emit("shares",{k:records(s.get(k,{})) for k in ["securities","marketdata"]})
-          r=records(get("engines/stock/markets/bonds/securities.json?iss.meta=off&iss.only=securities&securities.columns=BOARDID,SECID,SECNAME,SHORTNAME,ISSUESIZE,ISSUESIZEPLACED,FACEUNIT,FACEVALUE,MATDATE,REGNUMBER").get("securities",{}))
-          emit("other",[x for x in r if ("01669-A" in str(x.get('REGNUMBER')) or "СИСТЕМ" in str(x.get('SECNAME')).upper() and "АФК" in str(x.get('SECNAME')).upper()) and x["BOARDID"].startswith("TQ")])
+          import shutil, subprocess, zipfile, io, re
+          def report(i):
+              for domain in ("www.e-disclosure.ru","e-disclosure.ru"):
+                  try:
+                      url="https://"+domain+"/portal/FileLoad.ashx?Fileid="+i
+                      with urllib.request.urlopen(url,timeout=18) as h: data=h.read(15_000_000)
+                      print('DATA',i,len(data),data[:15])
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          pdf=next(r for r in z.infolist() if r.filename.lower().endswith(".pdf") and r.file_size<15_000_000)
+                          b=z.read(pdf)
+                      break
+                  except Exception as e:
+                      print("DATA",domain,i,type(e).__name__,str(e)[:100])
+              else: return
+              if not shutil.which("pdftotext"):
+                  subprocess.run(["sudo","apt-get","-o","Acquire::Retries=1","install","-y","poppler-utils"],stdout=subprocess.DEVNULL,check=True)
+              txt=subprocess.run(["pdftotext","-layout","-","-"],capture_output=True,input=b,timeout=35).stdout.decode()
+              print("DATA",i,len(txt))
+              if len(txt.strip())<650:
+                  subprocess.run(["sudo","apt-get","-o","Acquire::Retries=1","install","-y","tesseract-ocr-rus","tesseract-ocr"],stdout=subprocess.DEVNULL,check=True)
+                  txt=""
+                  for p in range(1,9):
+                      png=subprocess.run(["pdftoppm","-singlefile","-f",str(p),"-scale-to","2400","-png","-"],input=b,capture_output=True,timeout=15).stdout
+                      if not png: break
+                      txt+=subprocess.run(["tesseract","stdin","stdout","-l","rus+eng"],capture_output=True,input=png,timeout=45).stdout.decode()+"\n"
+              lines=[" ".join(t.split())for t in txt.splitlines()]
+              if i=="1951265": 
+                  extract=[t for t in lines if re.search(r"\d{4}|заемны|размер|обязательств|участия в|расходы|процент|денежн",t,re.I)]
+              else:
+                  extract=[l for j,l in enumerate(lines) if any(re.search(r"220 000|120 000|40 000|отсрочк|структурн.{1,5}сделк|2030 года|финансов.{1,4} партнер",t,re.I) for t in lines[max(0,j-5):j+3])]
+              emit("facts"+i,extract[:240])
+          for n in ("1951265","1943219"):report(n)
