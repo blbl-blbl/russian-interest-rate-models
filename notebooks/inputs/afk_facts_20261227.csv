@@ -1,0 +1,63 @@
+key,value,source
+cash,49.530995,RAS 1250
+deposits,49.100000,RAS 6
+short,545.994361,RAS 1510
+long,111.274807,RAS 1410
+assets,696.672137,RAS 1600
+equity,27.410753,RAS 1300
+short_principal,531.776026,RAS 8
+long_principal,111.067502,RAS 8
+accrued_short,14.218335,RAS 8
+accrued_long,0.207305,RAS 8
+credit,94.245000,RAS 8 maturity bands
+paper,283.120683,RAS 8 maturity bands
+other,265.477845,RAS 8 maturity bands
+related_loan,265.461919,RAS 15.2
+related_dfa,34.213000,RAS 15.2
+related_bond,49.114230,RAS 15.2
+unused,307.755,RAS 8
+treasury_mv,116.709767,RAS 8
+income,34.942977,RAS 2110
+interest_expense,68.453688,RAS 2330
+loss,188.443224,RAS 2400 absolute
+revaluation_loss,131.078029,RAS 2
+div_cash,32.100582,RAS 4115
+div_cash_prev,26.398738,RAS 4115 prior
+interest_cash,65.536695,RAS 4123
+interest_cash_prev,57.782632,RAS 4123 prior
+related_interest,39.356447,RAS 15.3 cash flow
+related_interest_prev,6.180368,RAS 15.3 cash flow prior
+cfo,-42.043709,RAS 4100
+cfo_prev,-36.914140,RAS 4100 prior
+guaranteed,271.168218,RAS 16
+pledged_mv,162.256214,RAS 16
+other_pledged_mv,46.690327,RAS 16
+guarantee_change,63.971113,RAS 17
+new_related,93.350582,RAS 17
+q4_coupon,5.846315,RAS 17
+q4_bond,16.5,RAS 17
+q4_dfa,4.0,RAS 17
+q4_loan,19.745,RAS 17
+new_loan,7,RAS 17
+deal_june,220,IFRS H1 note 9
+deal_july,40,IFRS H1 note 19
+resource,320,AFK statement July
+vtb_july,30.5,AFK statement July
+reported,244.3,AFK Q3 slide 6
+share26,0.28,AFK Q3 slide 6
+share27,0.50,AFK Q3 slide 6
+share28,0.22,AFK Q3 slide 6
+new27,12,002P-01 Dec
+new28a,10,002P-14 Dec
+new28b,5.5,002P-12 Dec
+mts_num,841019563,MTS IR
+mts_total,1998381575,MTS IR
+mts_indirect,0.1103,MTS IR
+mts_dps,7,MTS board Nov
+mts_return,70,MTS target
+mts_div_share,0.7,MTS policy
+ozon_dps,120,Ozon board Nov
+ozon_share,0.318,Interfax 10 April 2026
+ozon_total,216413733,ISS TQBR ISSUESIZE
+mts_px,168.95,ISS TQBR PREVPRICE 25 Dec
+ozon_px,3413.5,ISS TQBR PREVPRICE 25 Dec
