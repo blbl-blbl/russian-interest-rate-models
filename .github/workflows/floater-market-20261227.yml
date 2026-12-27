@@ -33,8 +33,8 @@ jobs:
               encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode()
               for j in range(0,len(encoded),2800):
                   print("VAL33",i,j,encoded[j:j+2800],flush=True)
-          ids=["RU000A106ZL5","RU000A108Z85","RU000A106K43","RU000A109PF2","RU000A106VV3","RU000A107X96","RU000A10C6S0","RU000A106LL5","RU000A105YH8","RU000A107AU7","RU000A108GL1","RU000A106Z46","RU000A107SM6","RU000A107GX8","RU000A106375","RU000A107ET1","RU000A107084","RU000A107T27"]
-          root="engines/stock/markets/bonds/boards/TQCB/securities"
+          ids=["SU29020RMFS3","SU29015RMFS3","SU29019RMFS5","SU29021RMFS1","SU29018RMFS7","SU29017RMFS9","SU29022RMFS9"]
+          root="engines/stock/markets/bonds/boards/TQOB/securities"
           def quotes():
               url=root+".json?iss.meta=off&securities="+",".join(ids)+"&iss.only=securities,marketdata"
               snapshot=get(url)
@@ -57,5 +57,5 @@ jobs:
               if cp: emit("C"+i,cp)
           missing=quotes()
           with ThreadPoolExecutor(max_workers=3) as pool:
-              list(pool.map(one,sorted(missing,key=lambda i:i not in ["RU000A105YH8","RU000A106K43","RU000A107AU7","RU000A108Z85"])))
-              list(pool.map(sched,["RU000A105YH8","RU000A106LL5","RU000A107084","RU000A107AU7","RU000A107X96"]))
+              list(pool.map(one,missing))
+              list(pool.map(sched,ids))
