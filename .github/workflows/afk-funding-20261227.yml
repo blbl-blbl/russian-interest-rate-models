@@ -51,17 +51,11 @@ jobs:
                   subprocess.run(["sudo","apt-get","-o","Acquire::Retries=1","install","-y","poppler-utils"],stdout=subprocess.DEVNULL,check=True)
               txt=subprocess.run(["pdftotext","-layout","-","-"],capture_output=True,input=b,timeout=35).stdout.decode()
               print("DATA",i,len(txt))
-              if len(txt.strip())<650:
-                  subprocess.run(["sudo","apt-get","-o","Acquire::Retries=1","install","-y","tesseract-ocr-rus","tesseract-ocr"],stdout=subprocess.DEVNULL,check=True)
-                  txt=""
-                  for p in range(1,9):
-                      png=subprocess.run(["pdftoppm","-singlefile","-f",str(p),"-scale-to","2400","-png","-"],input=b,capture_output=True,timeout=15).stdout
-                      if not png: break
-                      txt+=subprocess.run(["tesseract","stdin","stdout","-l","rus+eng"],capture_output=True,input=png,timeout=45).stdout.decode()+"\n"
-              lines=[" ".join(t.split())for t in txt.splitlines()]
-              if i=="1951265": 
-                  extract=[t for t in lines if re.search(r"\d{4}|заемны|размер|обязательств|участия в|расходы|процент|денежн",t,re.I)]
+              lines=[" ".join(t.split())for t in txt.splitlines() if t.strip()]
+              if i=="1951265":
+                  extract=[t for j,t in enumerate(lines) if j>275 and (re.search(r"\d{3}|кредит|заемн|заёмн|займ|размер|обязательств|участия в|расходы|процент|денежн|гаранти|погаш|соотве|привлеч|связанн|поруч|события|сторон|ликвидно|облигац|сделк|дивиден|обеспеч|оценочн|рефинансир|изменен|ценны",t,re.I))]
               else:
-                  extract=[l for j,l in enumerate(lines) if any(re.search(r"220 000|120 000|40 000|отсрочк|структурн.{1,5}сделк|2030 года|финансов.{1,4} партнер",t,re.I) for t in lines[max(0,j-5):j+3])]
-              emit("facts"+i,extract[:240])
+                  extract=[l for j,l in enumerate(lines) if any(re.search(r"220 млрд|120 млрд|40 млрд|отсрочки платежа|структурн.{1,5}сделк|2030 года|невыбранн",t,re.I) for t in lines[max(0,j-23):j+2])]
+              for j in range(0,len(extract),140):
+                  emit("notes"+i+"_"+str(j),extract[j:j+140])
           for n in ("1951265","1943219"):report(n)
