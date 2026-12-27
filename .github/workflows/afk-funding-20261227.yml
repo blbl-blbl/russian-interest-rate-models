@@ -33,15 +33,12 @@ jobs:
               encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode()
               for j in range(0,len(encoded),2800):
                   print("VAL33",i,j,encoded[j:j+2800],flush=True)
-          root="engines/stock/markets/bonds/boards/TQCB/securities"
-          ss=get(root+".json?iss.meta=off&iss.only=securities,marketdata")
-          s=[r for r in records(ss.get("securities",{})) if "сист" in (str(r.get("SHORTNAME"))+str(r.get("SECNAME"))).lower()]
-          m=[r for r in records(ss.get("marketdata",{})) if r["SECID"] in {e["SECID"] for e in s}]
-          print("DATA",len(s),len(m))
-          emit("allafk",s)
-          emit("market",m)
           def one(i):
               r=get("securities/"+i+"/bondization.json?iss.meta=off&iss.only=amortizations,offers")
               emit(i,{k:records(r.get(k,{})) for k in ["amortizations","offers"]})
           with ThreadPoolExecutor(3) as pool:
-              list(pool.map(one,[x["SECID"] for x in s if "сист" in x["SHORTNAME"].lower()][:32]))
+              list(pool.map(one,["RU000A10DPW4","RU000A10EE87","RU000A10FA72"]))
+          s=get("engines/stock/markets/shares/boards/TQBR/securities.json?securities=OZON,MTSS,AFKS,SGZH,ETLN&iss.meta=off&iss.only=securities,marketdata")
+          emit("shares",{k:records(s.get(k,{})) for k in ["securities","marketdata"]})
+          r=records(get("engines/stock/markets/bonds/securities.json?iss.meta=off&iss.only=securities&securities.columns=BOARDID,SECID,SECNAME,SHORTNAME,ISSUESIZE,ISSUESIZEPLACED,FACEUNIT,FACEVALUE,MATDATE,REGNUMBER").get("securities",{}))
+          emit("other",[x for x in r if ("01669-A" in str(x.get('REGNUMBER')) or "СИСТЕМ" in str(x.get('SECNAME')).upper() and "АФК" in str(x.get('SECNAME')).upper()) and x["BOARDID"].startswith("TQ")])
