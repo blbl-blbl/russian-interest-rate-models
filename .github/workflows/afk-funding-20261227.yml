@@ -1,0 +1,47 @@
+name: AFK funding data
+on:
+  push:
+    branches: ['data/afk-funding-20261227']
+    paths: ['.github/workflows/afk-funding-20261227.yml']
+permissions: {}
+jobs:
+  sample0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - name: Read MOEX ISS quotes and schedules
+        shell: python
+        run: |
+          from concurrent.futures import ThreadPoolExecutor
+          import base64, gzip, json, ssl, time, urllib.request
+          ctx = ssl.create_default_context()
+          # Existing Russian Trusted Root CA, only used for public ISS requests.
+          ctx.load_verify_locations(cadata="-----BEGIN CERTIFICATE-----\nMIIFwjCCA6qgAwIBAgICEAAwDQYJKoZIhvcNAQELBQAwcDELMAkGA1UEBhMCUlUx\nPzA9BgNVBAoMNlRoZSBNaW5pc3RyeSBvZiBEaWdpdGFsIERldmVsb3BtZW50IGFu\nZCBDb21tdW5pY2F0aW9uczEgMB4GA1UEAwwXUnVzc2lhbiBUcnVzdGVkIFJvb3Qg\nQ0EwHhcNMjIwMzAxMjEwNDE1WhcNMzIwMjI3MjEwNDE1WjBwMQswCQYDVQQGEwJS\nVTE/MD0GA1UECgw2VGhlIE1pbmlzdHJ5IG9mIERpZ2l0YWwgRGV2ZWxvcG1lbnQg\nYW5kIENvbW11bmljYXRpb25zMSAwHgYDVQQDDBdSdXNzaWFuIFRydXN0ZWQgUm9v\ndCBDQTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAMfFOZ8pUAL3+r2n\nqqE0Zp52selXsKGFYoG0GM5bwz1bSFtCt+AZQMhkWQheI3poZAToYJu69pHLKS6Q\nXBiwBC1cvzYmUYKMYZC7jE5YhEU2bSL0mX7NaMxMDmH2/NwuOVRj8OImVa5s1F4U\nzn4Kv3PFlDBjjSjXKVY9kmjUBsXQrIHeaqmUIsPIlNWUnimXS0I0abExqkbdrXbX\nYwCOXhOO2pDUx3ckmJlCMUGacUTnylyQW2VsJIyIGA8V0xzdaeUXg0VZ6ZmNUr5Y\nBer/EAOLPb8NYpsAhJe2mXjMB/J9HNsoFMBFJ0lLOT/+dQvjbdRZoOT8eqJpWnVD\nU+QL/qEZnz57N88OWM3rabJkRNdU/Z7x5SFIM9FrqtN8xewsiBWBI0K6XFuOBOTD\n4V08o4TzJ8+Ccq5XlCUW2L48pZNCYuBDfBh7FxkB7qDgGDiaftEkZZfApRg2E+M9\nG8wkNKTPLDc4wH0FDTijhgxR3Y4PiS1HL2Zhw7bD3CbslmEGgfnnZojNkJtcLeBH\nBLa52/dSwNU4WWLubaYSiAmA9IUMX1/RpfpxOxd4Ykmhz97oFbUaDJFipIggx5sX\nePAlkTdWnv+RWBxlJwMQ25oEHmRguNYf4Zr/Rxr9cS93Y+mdXIZaBEE0KS2iLRqa\nOiWBki9IMQU4phqPOBAaG7A+eP8PAgMBAAGjZjBkMB0GA1UdDgQWBBTh0YHlzlpf\nBKrS6badZrHF+qwshzAfBgNVHSMEGDAWgBTh0YHlzlpfBKrS6badZrHF+qwshzAS\nBgNVHRMBAf8ECDAGAQH/AgEEMA4GA1UdDwEB/wQEAwIBhjANBgkqhkiG9w0BAQsF\nAAOCAgEAALIY1wkilt/urfEVM5vKzr6utOeDWCUczmWX/RX4ljpRdgF+5fAIS4vH\ntmXkqpSCOVeWUrJV9QvZn6L227ZwuE15cWi8DCDal3Ue90WgAJJZMfTshN4OI8cq\nW9E4EG9wglbEtMnObHlms8F3CHmrw3k6KmUkWGoa+/ENmcVl68u/cMRl1JbW2bM+\n/3A+SAg2c6iPDlehczKx2oa95QW0SkPPWGuNA/CE8CpyANIhu9XFrj3RQ3EqeRcS\nAQQod1RNuHpfETLU/A2gMmvn/w/sx7TB3W5BPs6rprOA37tutPq9u6FTZOcG1Oqj\nC/B7yTqgI7rbyvox7DEXoX7rIiEqyNNUguTk/u3SZ4VXE2kmxdmSh3TQvybfbnXV\n4JbCZVaqiZraqc7oZMnRoWrXRG3ztbnbes/9qhRGI7PqXqeKJBztxRTEVj8ONs1d\nWN5szTwaPIvhkhO3CO5ErU2rVdUr89wKpNXbBODFKRtgxUT70YpmJ46VVaqdAhOZ\nD9EUUn4YaeLaS8AjSF/h7UkjOibNc4qVDiPP+rkehFWM66PVnP1Msh93tc+taIfC\nEYVMxjh8zNbFuoc7fzvvrFILLe7ifvEIUqSVIC/AzplM/Jxw7buXFeGP1qVCBEHq\n391d/9RAfaZ12zkwFsl+IKwE/OZxW8AHa9i1p4GO0YSNuczzEm4=\n-----END CERTIFICATE-----\n")
+          def get(path):
+              for retry in range(4):
+                  try:
+                      with urllib.request.urlopen("https://iss.moex.com/iss/"+path, timeout=12, context=ctx) as f:
+                          return json.load(f)
+                  except Exception as e:
+                      print("ISS retry", type(e).__name__, flush=True)
+                      time.sleep(1+retry)
+              return {}
+          def records(block):
+              return [dict(zip(block["columns"],r)) for r in block.get("data",[])]
+          def emit(i,obj):
+              data=json.dumps(obj,separators=(",",":")).encode()
+              encoded=base64.b64encode(gzip.compress(data,mtime=0)).decode()
+              for j in range(0,len(encoded),2800):
+                  print("VAL33",i,j,encoded[j:j+2800],flush=True)
+          root="engines/stock/markets/bonds/boards/TQCB/securities"
+          ss=get(root+".json?iss.meta=off&iss.only=securities,marketdata")
+          s=[r for r in records(ss.get("securities",{})) if "сист" in (str(r.get("SHORTNAME"))+str(r.get("SECNAME"))).lower()]
+          m=[r for r in records(ss.get("marketdata",{})) if r["SECID"] in {e["SECID"] for e in s}]
+          print("DATA",len(s),len(m))
+          emit("allafk",s)
+          emit("market",m)
+          def one(i):
+              r=get("securities/"+i+"/bondization.json?iss.meta=off&iss.only=amortizations,offers")
+              emit(i,{k:records(r.get(k,{})) for k in ["amortizations","offers"]})
+          with ThreadPoolExecutor(3) as pool:
+              list(pool.map(one,[x["SECID"] for x in s if "сист" in x["SHORTNAME"].lower()][:32]))
